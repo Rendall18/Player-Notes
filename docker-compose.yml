@@ -1,0 +1,42 @@
+services:
+  db:
+    image: postgres:16
+    container_name: player-notes-db
+    environment:
+      POSTGRES_DB: player_notes
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+    ports:
+      - "5433:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d player_notes"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: player-notes-app
+    user: "${UID:-1000}:${GID:-1000}"
+    working_dir: /var/www/html
+    volumes:
+      - ./:/var/www/html
+    ports:
+      - "8000:8000"
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      RUN_MIGRATIONS: "${RUN_MIGRATIONS:-0}"
+      RUN_SEEDERS: "${RUN_SEEDERS:-0}"
+    command: >
+      sh -lc "
+      sh /var/www/html/docker/entrypoint.sh
+      "
+
+volumes:
+  pgdata:
