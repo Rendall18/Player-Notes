@@ -76,12 +76,17 @@ class PlayerNoteMediaControllerExceptionMappingTest extends TestCase
             'content' => 'Nota con adjunto para pruebas de excepción',
         ]);
 
-        $file = UploadedFile::fake()->create('prueba.pdf', 16, 'application/pdf');
+        $file = UploadedFile::fake()->createWithContent('prueba.pdf', $this->fakePdfContent());
 
         return $note
             ->addMedia($file->getRealPath())
             ->usingName('prueba')
             ->usingFileName('prueba.pdf')
             ->toMediaCollection('adjuntos');
+    }
+
+    private function fakePdfContent(): string
+    {
+        return "%PDF-1.4\n1 0 obj\n<< /Type /Catalog >>\nendobj\n%%EOF";
     }
 }

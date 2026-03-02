@@ -5,7 +5,6 @@ namespace Tests\Feature\Livewire;
 use App\Livewire\PlayerNotes\NoteAuditLog;
 use App\Models\PlayerNote;
 use App\Models\User;
-use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Livewire\Livewire;
 use Spatie\Permission\Models\Permission;
@@ -35,9 +34,8 @@ class NoteAuditLogAuthorizationTest extends TestCase
         $viewer->givePermissionTo('view player notes');
         $this->actingAs($viewer);
 
-        $this->expectException(AuthorizationException::class);
-
-        Livewire::test(NoteAuditLog::class, ['noteId' => 1]);
+        Livewire::test(NoteAuditLog::class, ['noteId' => 1])
+            ->assertForbidden();
     }
 
     /** @test */

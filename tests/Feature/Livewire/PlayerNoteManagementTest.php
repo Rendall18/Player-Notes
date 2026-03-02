@@ -7,7 +7,6 @@ use App\Livewire\PlayerNotes\NoteList;
 use App\Models\PlayerNote;
 use App\Models\PlayerNoteCategory;
 use App\Models\User;
-use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Livewire\Livewire;
 use Spatie\Permission\Models\Permission;
@@ -30,6 +29,7 @@ class PlayerNoteManagementTest extends TestCase
         Permission::create(['name' => 'view player notes']);
         Permission::create(['name' => 'view player note audit']);
         Permission::create(['name' => 'view confidential player notes']);
+        Permission::create(['name' => 'delete player notes']);
 
         // Create users
         $this->agent = User::factory()->create();
@@ -84,11 +84,10 @@ class PlayerNoteManagementTest extends TestCase
         Livewire::test(NoteForm::class, ['playerId' => $this->player->id])
             ->assertSee('No tienes permisos para agregar notas.');
 
-        $this->expectException(AuthorizationException::class);
-
         Livewire::test(NoteForm::class, ['playerId' => $this->player->id])
             ->set('form.content', 'Intento no permitido')
-            ->call('saveNote');
+            ->call('saveNote')
+            ->assertForbidden();
     }
 
     /** @test */

@@ -12,10 +12,12 @@ use App\Services\PlayerNoteService;
 use App\Support\AttachmentViewFormatter;
 use App\Support\PlayerNoteAttachmentRules;
 use Illuminate\Foundation\Auth\Access\AuthorizesRequests;
+use Illuminate\View\View;
 use Livewire\Attributes\On;
 use Livewire\Component;
 use Livewire\WithFileUploads;
 use Livewire\WithPagination;
+use Throwable;
 
 class NoteList extends Component
 {
@@ -181,7 +183,7 @@ class NoteList extends Component
             $this->dispatch('toast', message: 'La nota no existe.', type: 'error');
         } catch (UnauthorizedNoteActionException) {
             $this->dispatch('toast', message: 'No tienes permisos para editar esta nota.', type: 'error');
-        } catch (\Throwable $e) {
+        } catch (Throwable $e) {
             report($e);
             $this->dispatch('toast', message: 'Error al actualizar la nota.', type: 'error');
         }
@@ -218,7 +220,7 @@ class NoteList extends Component
             $this->dispatch('toast', message: 'Nota eliminada.', type: 'success');
         } catch (UnauthorizedNoteActionException) {
             $this->dispatch('toast', message: 'No tienes permisos para eliminar esta nota.', type: 'error');
-        } catch (\Throwable $e) {
+        } catch (Throwable $e) {
             report($e);
             $this->dispatch('toast', message: 'Error al eliminar.', type: 'error');
         } finally {
@@ -306,7 +308,7 @@ class NoteList extends Component
             ->all();
     }
 
-    public function render(): \Illuminate\View\View
+    public function render(): View
     {
         $filters = array_filter([
             'priority' => $this->filterPriority,

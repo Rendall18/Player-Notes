@@ -8,6 +8,7 @@ use App\Models\PlayerNote;
 use App\Services\PlayerNoteAuditService;
 use App\Support\PlayerNoteAuditTimelineFormatter;
 use Illuminate\Foundation\Auth\Access\AuthorizesRequests;
+use Illuminate\View\View;
 use Livewire\Attributes\On;
 use Livewire\Component;
 
@@ -71,7 +72,7 @@ class NoteAuditLog extends Component
         $this->dispatch('note-audit-modal-close', noteId: $this->noteId);
     }
 
-    public function render(): \Illuminate\View\View
+    public function render(): View
     {
         $timelineEntries = [];
 

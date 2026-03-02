@@ -10,22 +10,22 @@ class PlayerNotePolicy
 {
     public function viewAny(User $user): bool
     {
-        return $user->hasPermissionTo(PlayerNoteAcl::PERMISSION_VIEW);
+        return $user->can(PlayerNoteAcl::PERMISSION_VIEW);
     }
 
     public function create(User $user): bool
     {
-        return $user->hasPermissionTo(PlayerNoteAcl::PERMISSION_CREATE);
+        return $user->can(PlayerNoteAcl::PERMISSION_CREATE);
     }
 
     public function viewAudit(User $user): bool
     {
-        return $user->hasPermissionTo(PlayerNoteAcl::PERMISSION_VIEW_AUDIT);
+        return $user->can(PlayerNoteAcl::PERMISSION_VIEW_AUDIT);
     }
 
     public function viewConfidential(User $user): bool
     {
-        return $user->hasPermissionTo(PlayerNoteAcl::PERMISSION_VIEW_CONFIDENTIAL);
+        return $user->can(PlayerNoteAcl::PERMISSION_VIEW_CONFIDENTIAL);
     }
 
     public function update(User $user, PlayerNote $note): bool
@@ -42,6 +42,6 @@ class PlayerNotePolicy
         // and explicit permission grants broader delete capability.
         return $note->author_id === $user->id
             || $user->hasRole(PlayerNoteAcl::ROLE_ADMIN)
-            || $user->hasPermissionTo(PlayerNoteAcl::PERMISSION_DELETE);
+            || $user->can(PlayerNoteAcl::PERMISSION_DELETE);
     }
 }

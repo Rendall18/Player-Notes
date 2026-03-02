@@ -12,8 +12,10 @@ use App\Support\AttachmentViewFormatter;
 use App\Support\PlayerNoteAttachmentRules;
 use Illuminate\Foundation\Auth\Access\AuthorizesRequests;
 use Illuminate\Support\Facades\Log;
+use Illuminate\View\View;
 use Livewire\Component;
 use Livewire\WithFileUploads;
+use Throwable;
 
 class NoteForm extends Component
 {
@@ -73,7 +75,7 @@ class NoteForm extends Component
             $this->dispatch('toast', message: 'Nota agregada correctamente.', type: 'success');
         } catch (UnauthorizedNoteActionException $e) {
             $this->dispatch('toast', message: 'No tienes permisos para crear notas.', type: 'error');
-        } catch (\Throwable $e) {
+        } catch (Throwable $e) {
             Log::error('Error creating note', [
                 'player_id' => $this->playerId,
                 'user_id' => auth()->id(),
@@ -118,7 +120,7 @@ class NoteForm extends Component
             ->all();
     }
 
-    public function render(): \Illuminate\View\View
+    public function render(): View
     {
         return view('livewire.player-notes.note-form', [
             'categories' => $this->categoryRepository->active(),

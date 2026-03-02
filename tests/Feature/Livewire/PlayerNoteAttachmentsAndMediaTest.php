@@ -48,7 +48,7 @@ class PlayerNoteAttachmentsAndMediaTest extends TestCase
         Storage::fake('public');
         $this->actingAs($this->agent);
 
-        $file = UploadedFile::fake()->create('comprobante.pdf', 120, 'application/pdf');
+        $file = UploadedFile::fake()->createWithContent('comprobante.pdf', $this->fakePdfContent());
 
         Livewire::test(NoteForm::class, ['playerId' => $this->player->id])
             ->set('form.content', 'Nota con adjunto')
@@ -85,7 +85,7 @@ class PlayerNoteAttachmentsAndMediaTest extends TestCase
             'content' => 'Nota confidencial con adjunto',
         ]);
 
-        $file = UploadedFile::fake()->create('informe.pdf', 80, 'application/pdf');
+        $file = UploadedFile::fake()->createWithContent('informe.pdf', $this->fakePdfContent());
         $media = $confidentialNote
             ->addMedia($file->getRealPath())
             ->usingName('informe')
@@ -121,7 +121,7 @@ class PlayerNoteAttachmentsAndMediaTest extends TestCase
             'content' => 'Nota para borrar adjunto',
         ]);
 
-        $file = UploadedFile::fake()->create('evidencia.pdf', 64, 'application/pdf');
+        $file = UploadedFile::fake()->createWithContent('evidencia.pdf', $this->fakePdfContent());
         $media = $note
             ->addMedia($file->getRealPath())
             ->usingName('evidencia')
@@ -162,7 +162,7 @@ class PlayerNoteAttachmentsAndMediaTest extends TestCase
         Storage::fake('public');
         $this->actingAs($this->agent);
 
-        $file = UploadedFile::fake()->create('Mi Archivo ñá "Q1".PDF', 120, 'application/pdf');
+        $file = UploadedFile::fake()->createWithContent('Mi Archivo ñá "Q1".PDF', $this->fakePdfContent());
 
         Livewire::test(NoteForm::class, ['playerId' => $this->player->id])
             ->set('form.content', 'Nota con nombre raro de archivo')
@@ -188,7 +188,7 @@ class PlayerNoteAttachmentsAndMediaTest extends TestCase
         Storage::fake('public');
         $this->actingAs($this->agent);
 
-        $file = UploadedFile::fake()->create('Análisis "Q1" 2026.pdf', 80, 'application/pdf');
+        $file = UploadedFile::fake()->createWithContent('Análisis "Q1" 2026.pdf', $this->fakePdfContent());
 
         Livewire::test(NoteForm::class, ['playerId' => $this->player->id])
             ->set('form.content', 'Nota para validar header de descarga')
@@ -223,7 +223,7 @@ class PlayerNoteAttachmentsAndMediaTest extends TestCase
             'content' => 'Nota con adjunto para soft delete',
         ]);
 
-        $file = UploadedFile::fake()->create('adjunto-eliminar.pdf', 64, 'application/pdf');
+        $file = UploadedFile::fake()->createWithContent('adjunto-eliminar.pdf', $this->fakePdfContent());
         $media = $note
             ->addMedia($file->getRealPath())
             ->usingName('adjunto eliminar')
@@ -240,5 +240,10 @@ class PlayerNoteAttachmentsAndMediaTest extends TestCase
         $this->assertSoftDeleted('player_notes', ['id' => $note->id]);
         $this->assertDatabaseMissing('media', ['id' => $media->id]);
         $this->assertCount(0, Storage::disk('public')->allFiles());
+    }
+
+    private function fakePdfContent(): string
+    {
+        return "%PDF-1.4\n1 0 obj\n<< /Type /Catalog >>\nendobj\n%%EOF";
     }
 }
